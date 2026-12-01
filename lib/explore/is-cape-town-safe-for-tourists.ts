@@ -145,9 +145,9 @@ export const safety: Article = {
   tourSlugs: ["cape-town-city-tour", "robben-island-township-tour", "cape-point-penguins-tour"],
   related: ["3-days-in-cape-town-itinerary", "cape-town-long-weekend-for-south-africans"],
   theme: "sea",
-  imageAlt: "Visitors on the Cape Town waterfront with Table Mountain behind",
+  imageAlt: "Cape Town cityscape with Table Mountain rising behind",
   inlineImages: [
-    { after: "minimise-risk", idea: "A guide with guests beside a tour vehicle, or a busy, well-lit Cape Town street", alt: "A guide with visitors beside a tour vehicle in Cape Town" },
-    { after: "townships", idea: "A guided township visit, or the Robben Island ferry at the V&A Waterfront", alt: "A local guide leading visitors through a Cape Town township" },
+    { after: "outdoors", idea: "Kirstenbosch National Botanical Garden with Table Mountain behind", alt: "Kirstenbosch Botanical Gardens below Table Mountain in Cape Town" },
+    { after: "townships", idea: "The Robben Island ferry at the V&A Waterfront across Table Bay", alt: "The Robben Island ferry departing across Table Bay in Cape Town" },
   ],
 };

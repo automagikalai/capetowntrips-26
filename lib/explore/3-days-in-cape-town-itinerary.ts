@@ -169,9 +169,9 @@ export const itinerary: Article = {
   tourSlugs: ["cape-town-city-tour", "cape-point-penguins-tour", "cape-winelands-wine-tour"],
   related: ["is-cape-town-safe-for-tourists", "cape-town-long-weekend-for-south-africans"],
   theme: "mountain",
-  imageAlt: "Table Mountain rising above Cape Town and Table Bay",
+  imageAlt: "Camps Bay beach and the Twelve Apostles mountains at sunset in Cape Town",
   inlineImages: [
-    { after: "day-1", idea: "Bo-Kaap’s coloured houses, or the view from the top of Table Mountain", alt: "Colourful houses on a cobbled street in Bo-Kaap, Cape Town" },
-    { after: "day-2", idea: "Penguins at Boulders Beach, or the Cape Point lighthouse and coastline", alt: "African penguins on the sand at Boulders Beach near Simon’s Town" },
+    { after: "day-2", idea: "African penguins at Boulders Beach near Simon’s Town", alt: "African penguins on Boulders Beach near Simon’s Town" },
+    { after: "day-3", idea: "Cape Winelands vineyards and mountains at sunset", alt: "Vineyards and mountains in the Cape Winelands at sunset" },
   ],
 };

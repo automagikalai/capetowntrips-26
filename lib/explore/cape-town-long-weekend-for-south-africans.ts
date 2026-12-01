@@ -165,9 +165,9 @@ export const longWeekend: Article = {
   tourSlugs: ["cape-point-penguins-tour", "cape-winelands-wine-tour", "kenilworth-race-day-experience"],
   related: ["3-days-in-cape-town-itinerary", "is-cape-town-safe-for-tourists"],
   theme: "vine",
-  imageAlt: "Vineyards and mountains in the Cape Winelands near Stellenbosch",
+  imageAlt: "Panoramic view of Table Mountain and Lion’s Head above Cape Town",
   inlineImages: [
-    { after: "when", idea: "Camps Bay beach in summer, or the Cape coast in winter light", alt: "Camps Bay beach with the Twelve Apostles mountains behind" },
-    { after: "pacing", idea: "A long winelands lunch, or a relaxed seaside morning", alt: "A table set for lunch at a wine estate in the Cape Winelands" },
+    { after: "pacing", idea: "Aerial view of Camps Bay beach and the Twelve Apostles", alt: "Aerial view of Camps Bay beach and the Twelve Apostles in Cape Town" },
+    { after: "mistakes", idea: "Table Mountain at dusk from Bloubergstrand beach", alt: "Table Mountain across Table Bay at dusk from Blouberg Beach" },
   ],
 };
