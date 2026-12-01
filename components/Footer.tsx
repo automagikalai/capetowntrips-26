@@ -51,9 +51,22 @@ export function Footer() {
           </nav>
         </div>
 
-        <p className="mt-[22px] border-t border-white/10 pt-4 text-[0.82rem] text-white/55">
-          © {new Date().getFullYear()} Cape Town Trips. All rights reserved.
-        </p>
+        <div className="mt-[22px] flex flex-col items-center gap-1.5 border-t border-white/10 pt-4 text-center text-[0.82rem] text-white/55 md:flex-row md:items-center md:justify-between md:text-left">
+          <p className="text-white/55!">
+            © {new Date().getFullYear()} Cape Town Trips. All rights reserved.
+          </p>
+          <p className="text-white/55!">
+            Site designed and developed by{" "}
+            <a
+              href="https://automagikal.co.za"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/80 underline decoration-sunbird-gold/70 underline-offset-4 transition-colors hover:text-sunbird-gold"
+            >
+              AutomagiKal
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
