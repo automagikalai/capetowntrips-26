@@ -1,4 +1,4 @@
-import { site } from "@/lib/site";
+import { sendFormEmail } from "@/lib/send-email";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -42,35 +42,10 @@ export async function POST(request: Request) {
     s("message", 1500) || "-",
   ].join("\n");
 
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.ENQUIRY_FROM ?? `Cape Town Trips <${site.email}>`;
-  const to = process.env.ENQUIRY_TO ?? site.email;
-  const recipients = Array.from(new Set([to, email]));
-
-  if (!key) {
-    if (process.env.NODE_ENV !== "production") {
-      console.log("\n--- Booking request (email not configured, not sent) ---\n" + text + "\n");
-      return Response.json({ ok: true, dev: true });
-    }
-    console.error("Book form: RESEND_API_KEY is not set.");
-    return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
-  }
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: recipients,
-      reply_to: email,
-      subject: `Booking request: ${tourName} (${name})`,
-      text,
-    }),
+  return sendFormEmail({
+    subject: `Booking request: ${tourName} (${name})`,
+    text,
+    replyTo: email,
+    devLabel: "Booking request",
   });
-
-  if (!res.ok) {
-    console.error("Booking email failed:", res.status, await res.text());
-    return Response.json({ ok: false, error: "send_failed" }, { status: 502 });
-  }
-  return Response.json({ ok: true });
 }

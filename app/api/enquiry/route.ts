@@ -1,4 +1,4 @@
-import { site } from "@/lib/site";
+import { sendFormEmail } from "@/lib/send-email";
 import { getTour } from "@/lib/tours";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,36 +43,10 @@ export async function POST(request: Request) {
     s("message", 1500) || "-",
   ].join("\n");
 
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.ENQUIRY_FROM;
-  const to = process.env.ENQUIRY_TO ?? site.email;
-
-  if (!key || !from) {
-    // No email service set up yet. In development we log it so you can test the form.
-    if (process.env.NODE_ENV !== "production") {
-      console.log("\n--- Enquiry (email not configured, not sent) ---\n" + text + "\n");
-      return Response.json({ ok: true, dev: true });
-    }
-    // In production we refuse rather than silently lose an enquiry.
-    console.error("Enquiry form: RESEND_API_KEY / ENQUIRY_FROM are not set.");
-    return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
-  }
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      reply_to: email,
-      subject: `Enquiry: ${tour.title} (${name})`,
-      text,
-    }),
+  return sendFormEmail({
+    subject: `Enquiry: ${tour.title} (${name})`,
+    text,
+    replyTo: email,
+    devLabel: "Enquiry",
   });
-
-  if (!res.ok) {
-    console.error("Enquiry email failed:", res.status, await res.text());
-    return Response.json({ ok: false, error: "send_failed" }, { status: 502 });
-  }
-  return Response.json({ ok: true });
 }
