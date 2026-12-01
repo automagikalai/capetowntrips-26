@@ -10,8 +10,10 @@ import { HostsStrip } from "@/components/tour/HostsStrip";
 import { Check, Cross, Shield } from "@/components/tour/Icons";
 import { StickyBar } from "@/components/tour/StickyBar";
 import { TourCard } from "@/components/tour/TourCard";
+import { TourGuides } from "@/components/tour/TourGuides";
 import { InShort, TourFacts } from "@/components/tour/TourFacts";
 import { TourHero } from "@/components/tour/TourHero";
+import { articlesForTour } from "@/lib/articles";
 import { formatRand, site, telHref, whatsappHref } from "@/lib/site";
 import { breadcrumbSchema, jsonLd, pageMeta, tourSchema } from "@/lib/seo";
 import { getTourImages } from "@/lib/tour-images";
@@ -43,6 +45,7 @@ export default async function TourPage({ params }: Props) {
 
   const { hero, heroAlt } = getTourImages(slug);
   const related = getRelated(tour);
+  const guides = articlesForTour(tour.slug);
   const faqs = [
     ...tour.faqs,
     ...seo.extraFaqs,
@@ -204,6 +207,15 @@ export default async function TourPage({ params }: Props) {
               <h2 id="faq" className={`${h2} mt-4`}>{hd.faq}</h2>
               <FaqList faqs={faqs} />
             </section>
+
+            {/* Guides from the Explore section that feature this tour */}
+            {guides.length > 0 && (
+              <section aria-labelledby="guides">
+                <Eyebrow>Before you go</Eyebrow>
+                <h2 id="guides" className={`${h2} mt-4`}>Guides to help you plan</h2>
+                <TourGuides guides={guides} />
+              </section>
+            )}
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start" aria-label="Booking">

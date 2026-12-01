@@ -4,6 +4,7 @@ import { site, telHref } from "@/lib/site";
 const links = [
   { href: "/about", label: "About" },
   { href: "/tours", label: "Tours" },
+  { href: "/explore", label: "Explore" },
   { href: "/book", label: "Book a Tour" },
   { href: "/contact", label: "Contact" },
 ];

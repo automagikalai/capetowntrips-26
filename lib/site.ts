@@ -5,7 +5,7 @@
 export const site = {
   name: "Cape Town Trips",
   url: "https://capetowntrips.com",
-  email: "gmanningza@gmail.com",
+  email: "bookings@capetowntrips.com",
   /** Shown as written, e.g. "+27 82 000 0000" */
   phone: "+27 77 474 2397",
   /** Digits only with country code, e.g. "27820000000" */

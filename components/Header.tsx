@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { articles, readingMinutes } from "@/lib/articles";
+import { site } from "@/lib/site";
 import { tours } from "@/lib/tours";
 
 const navLinks = [
@@ -11,12 +13,228 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
+type DropdownItem = {
+  href: string;
+  title: string;
+  subtitle: string;
+};
+
+type DesktopDropdownProps = {
+  label: string;
+  href: string;
+  active: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+  onClose: () => void;
+  dropdownRef: React.RefObject<HTMLDivElement | null>;
+  viewAllLabel: string;
+  items: DropdownItem[];
+  pathname: string;
+};
+
+function DesktopDropdown({
+  label,
+  href,
+  active,
+  isOpen,
+  onToggle,
+  onOpen,
+  onClose,
+  dropdownRef,
+  viewAllLabel,
+  items,
+  pathname,
+}: DesktopDropdownProps) {
+  return (
+    <div
+      ref={dropdownRef}
+      className="group relative py-3"
+      onMouseEnter={onOpen}
+      onMouseLeave={onClose}
+    >
+      <div className="flex items-center">
+        <Link
+          href={href}
+          aria-current={active ? "page" : undefined}
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[0.94rem] font-extrabold transition-colors hover:text-ocean-teal ${
+            active
+              ? "text-ocean-teal shadow-[0_3px_0_var(--color-sunbird-gold)]"
+              : "text-cape-slate"
+          }`}
+        >
+          {label}
+        </Link>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            onToggle();
+          }}
+          aria-expanded={isOpen}
+          aria-label={`Toggle ${label.toLowerCase()} dropdown menu`}
+          className="cursor-pointer p-1 text-cape-slate transition-colors hover:text-ocean-teal"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${
+              isOpen ? "rotate-180 text-ocean-teal" : "group-hover:rotate-180"
+            }`}
+          >
+            <path d="M3 5l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Dropdown panel */}
+      <div
+        className={`absolute left-0 top-full pt-1.5 transition-all duration-150 z-50 ${
+          isOpen
+            ? "opacity-100 visible pointer-events-auto"
+            : "opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto"
+        }`}
+      >
+        <div className="w-[340px] max-h-[calc(100vh-120px)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white p-2 shadow-lift [scrollbar-width:thin]">
+          <div className="sticky top-0 z-10 bg-white/95 pb-1 backdrop-blur-sm">
+            <Link
+              href={href}
+              onClick={onClose}
+              className="flex items-center justify-between rounded-xl px-4 py-2.5 text-[0.84rem] font-bold text-ocean-teal transition-colors hover:bg-seafoam"
+            >
+              <span>{viewAllLabel}</span>
+              <span>→</span>
+            </Link>
+            <div className="mx-2 my-1 border-t border-line" />
+          </div>
+          <div className="flex flex-col gap-0.5">
+            {items.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                className={`flex items-start gap-3 rounded-xl px-4 py-2.5 transition-colors hover:bg-seafoam ${
+                  pathname === item.href ? "bg-seafoam/40 font-bold text-ocean-teal" : ""
+                }`}
+              >
+                <span className="flex-1">
+                  <span className="block text-[0.88rem] font-bold text-cape-slate leading-snug">{item.title}</span>
+                  <span className="block text-[0.78rem] text-ink-soft">{item.subtitle}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type MobileAccordionProps = {
+  label: string;
+  href: string;
+  active: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+  onCloseMenu: () => void;
+  closedBadge: string;
+  viewAllLabel: string;
+  items: DropdownItem[];
+  pathname: string;
+};
+
+function MobileAccordion({
+  label,
+  href,
+  active,
+  isOpen,
+  onToggle,
+  onCloseMenu,
+  closedBadge,
+  viewAllLabel,
+  items,
+  pathname,
+}: MobileAccordionProps) {
+  return (
+    <div className="border-b border-line/60 pb-1">
+      <button
+        type="button"
+        onClick={onToggle}
+        className={`flex w-full cursor-pointer items-center justify-between text-left text-[1.05rem] font-extrabold transition-colors hover:text-ocean-teal px-2 py-3.5 ${
+          active ? "text-ocean-teal" : "text-cape-slate"
+        }`}
+        aria-expanded={isOpen}
+      >
+        <span>{label}</span>
+        <span className="flex items-center gap-2 text-[0.8rem] font-bold text-ink-soft">
+          <span className="rounded-full bg-seafoam px-2.5 py-0.5 text-[0.75rem] text-ocean-teal font-extrabold">
+            {isOpen ? "Hide" : closedBadge}
+          </span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${isOpen ? "rotate-180 text-ocean-teal" : "text-cape-slate/70"}`}
+          >
+            <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
+
+      {isOpen && (
+        <div className="flex flex-col gap-1 border-l-2 border-ocean-teal/40 my-1 ml-3 pl-3 pb-3">
+          <Link
+            href={href}
+            onClick={onCloseMenu}
+            className="block rounded-lg px-2.5 py-2 text-[0.88rem] font-extrabold text-ocean-teal hover:bg-seafoam/60"
+          >
+            {viewAllLabel} →
+          </Link>
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onCloseMenu}
+              className={`block rounded-lg px-2.5 py-2 text-[0.92rem] font-semibold transition-colors hover:bg-seafoam/60 hover:text-ocean-teal ${
+                pathname === item.href ? "bg-seafoam/40 font-bold text-ocean-teal" : "text-cape-slate/85"
+              }`}
+            >
+              <span className="block leading-snug">{item.title}</span>
+              <span className="block text-[0.76rem] text-ink-soft mt-0.5">{item.subtitle}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const tourItems: DropdownItem[] = tours.map((t) => ({
+  href: `/tours/${t.slug}`,
+  title: t.title,
+  subtitle: t.duration,
+}));
+
+const guideItems: DropdownItem[] = articles.map((a) => ({
+  href: `/explore/${a.slug}`,
+  title: a.title,
+  subtitle: `${a.category} · ${readingMinutes(a)} min read`,
+}));
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mobileToursOpen, setMobileToursOpen] = useState(false);
+  const [mobileExploreOpen, setMobileExploreOpen] = useState(false);
   const [desktopToursOpen, setDesktopToursOpen] = useState(false);
+  const [desktopExploreOpen, setDesktopExploreOpen] = useState(false);
   const toursDropdownRef = useRef<HTMLDivElement>(null);
+  const exploreDropdownRef = useRef<HTMLDivElement>(null);
 
   // Close menus on Escape
   useEffect(() => {
@@ -24,31 +242,35 @@ export function Header() {
       if (e.key === "Escape") {
         setOpen(false);
         setMobileToursOpen(false);
+        setMobileExploreOpen(false);
         setDesktopToursOpen(false);
+        setDesktopExploreOpen(false);
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Close desktop dropdown on outside click
+  // Close desktop dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (
-        toursDropdownRef.current &&
-        !toursDropdownRef.current.contains(e.target as Node)
-      ) {
+      const target = e.target as Node;
+      if (toursDropdownRef.current && !toursDropdownRef.current.contains(target)) {
         setDesktopToursOpen(false);
+      }
+      if (exploreDropdownRef.current && !exploreDropdownRef.current.contains(target)) {
+        setDesktopExploreOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Reset mobile tours accordion when menu closes
+  // Reset mobile accordions when menu closes
   useEffect(() => {
     if (!open) {
       setMobileToursOpen(false);
+      setMobileExploreOpen(false);
     }
   }, [open]);
 
@@ -56,10 +278,13 @@ export function Header() {
   useEffect(() => {
     setOpen(false);
     setMobileToursOpen(false);
+    setMobileExploreOpen(false);
     setDesktopToursOpen(false);
+    setDesktopExploreOpen(false);
   }, [pathname]);
 
   const toursActive = pathname === "/tours" || pathname.startsWith("/tours/");
+  const exploreActive = pathname === "/explore" || pathname.startsWith("/explore/");
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-shell shadow-sm">
@@ -105,91 +330,47 @@ export function Header() {
           aria-label="Main navigation"
           className="hidden nav:flex nav:items-center nav:gap-[clamp(16px,2.2vw,30px)] nav:ml-auto"
         >
-          {/* Tours dropdown (hover & click enabled, scrollable on smaller screens) */}
-          <div
-            ref={toursDropdownRef}
-            className="group relative py-3"
-            onMouseEnter={() => setDesktopToursOpen(true)}
-            onMouseLeave={() => setDesktopToursOpen(false)}
-          >
-            <div className="flex items-center">
-              <Link
-                href="/tours"
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[0.94rem] font-extrabold transition-colors hover:text-ocean-teal ${
-                  toursActive
-                    ? "text-ocean-teal shadow-[0_3px_0_var(--color-sunbird-gold)]"
-                    : "text-cape-slate"
-                }`}
-              >
-                Tours
-              </Link>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setDesktopToursOpen((prev) => !prev);
-                }}
-                aria-expanded={desktopToursOpen}
-                aria-label="Toggle tours dropdown menu"
-                className="cursor-pointer p-1 text-cape-slate transition-colors hover:text-ocean-teal"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  aria-hidden="true"
-                  className={`transition-transform duration-200 ${
-                    desktopToursOpen ? "rotate-180 text-ocean-teal" : "group-hover:rotate-180"
-                  }`}
-                >
-                  <path d="M3 5l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
+          <DesktopDropdown
+            label="Tours"
+            href="/tours"
+            active={toursActive}
+            isOpen={desktopToursOpen}
+            onToggle={() => {
+              setDesktopToursOpen((prev) => !prev);
+              setDesktopExploreOpen(false);
+            }}
+            onOpen={() => {
+              setDesktopToursOpen(true);
+              setDesktopExploreOpen(false);
+            }}
+            onClose={() => setDesktopToursOpen(false)}
+            dropdownRef={toursDropdownRef}
+            viewAllLabel={`View all ${tours.length} tours`}
+            items={tourItems}
+            pathname={pathname}
+          />
 
-            {/* Dropdown panel */}
-            <div
-              className={`absolute left-0 top-full pt-1.5 transition-all duration-150 z-50 ${
-                desktopToursOpen
-                  ? "opacity-100 visible pointer-events-auto"
-                  : "opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto"
-              }`}
-            >
-              <div className="w-[340px] max-h-[calc(100vh-120px)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white p-2 shadow-lift [scrollbar-width:thin]">
-                <div className="sticky top-0 z-10 bg-white/95 pb-1 backdrop-blur-sm">
-                  <Link
-                    href="/tours"
-                    onClick={() => setDesktopToursOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-4 py-2.5 text-[0.84rem] font-bold text-ocean-teal transition-colors hover:bg-seafoam"
-                  >
-                    <span>View all {tours.length} tours</span>
-                    <span>→</span>
-                  </Link>
-                  <div className="mx-2 my-1 border-t border-line" />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  {tours.map((t) => (
-                    <Link
-                      key={t.slug}
-                      href={`/tours/${t.slug}`}
-                      onClick={() => setDesktopToursOpen(false)}
-                      className={`flex items-start gap-3 rounded-xl px-4 py-2.5 transition-colors hover:bg-seafoam ${
-                        pathname === `/tours/${t.slug}` ? "bg-seafoam/40 font-bold text-ocean-teal" : ""
-                      }`}
-                    >
-                      <span className="flex-1">
-                        <span className="block text-[0.88rem] font-bold text-cape-slate leading-snug">{t.title}</span>
-                        <span className="block text-[0.78rem] text-ink-soft">{t.duration}</span>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <DesktopDropdown
+            label="Explore"
+            href="/explore"
+            active={exploreActive}
+            isOpen={desktopExploreOpen}
+            onToggle={() => {
+              setDesktopExploreOpen((prev) => !prev);
+              setDesktopToursOpen(false);
+            }}
+            onOpen={() => {
+              setDesktopExploreOpen(true);
+              setDesktopToursOpen(false);
+            }}
+            onClose={() => setDesktopExploreOpen(false)}
+            dropdownRef={exploreDropdownRef}
+            viewAllLabel={`View all ${articles.length} guides`}
+            items={guideItems}
+            pathname={pathname}
+          />
 
-          {/* Top Links (About, Contact, Explore) */}
+          {/* Top Links (About, Contact) */}
           {navLinks.map(({ href, label }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
@@ -228,14 +409,14 @@ export function Header() {
               +27 77 474 2397
             </a>
             <a
-              href="mailto:gmanningza@gmail.com"
+              href={`mailto:${site.email}`}
               className="inline-flex items-center gap-1.5 font-semibold text-ink-soft hover:text-ocean-teal transition-colors py-0.5 whitespace-nowrap"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-ocean-teal shrink-0" aria-hidden="true">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                 <polyline points="22,6 12,13 2,6" />
               </svg>
-              gmanningza@gmail.com
+              {site.email}
             </a>
           </div>
         </nav>
@@ -249,62 +430,33 @@ export function Header() {
           className="nav:hidden border-t border-line/70 bg-shell px-6 pt-3 pb-8 shadow-xl max-h-[calc(100vh-80px)] overflow-y-auto flex flex-col"
         >
           <div className="flex flex-col">
-            {/* Collapsible Tours Accordion */}
-            <div className="border-b border-line/60 pb-1">
-              <button
-                type="button"
-                onClick={() => setMobileToursOpen((prev) => !prev)}
-                className={`flex w-full cursor-pointer items-center justify-between text-left text-[1.05rem] font-extrabold transition-colors hover:text-ocean-teal px-2 py-3.5 ${
-                  toursActive ? "text-ocean-teal" : "text-cape-slate"
-                }`}
-                aria-expanded={mobileToursOpen}
-              >
-                <span>Tours</span>
-                <span className="flex items-center gap-2 text-[0.8rem] font-bold text-ink-soft">
-                  <span className="rounded-full bg-seafoam px-2.5 py-0.5 text-[0.75rem] text-ocean-teal font-extrabold">
-                    {mobileToursOpen ? "Hide" : "See Tours"}
-                  </span>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    className={`transition-transform duration-200 ${mobileToursOpen ? "rotate-180 text-ocean-teal" : "text-cape-slate/70"}`}
-                  >
-                    <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-              </button>
+            <MobileAccordion
+              label="Tours"
+              href="/tours"
+              active={toursActive}
+              isOpen={mobileToursOpen}
+              onToggle={() => setMobileToursOpen((prev) => !prev)}
+              onCloseMenu={() => setOpen(false)}
+              closedBadge="See Tours"
+              viewAllLabel="View all tours"
+              items={tourItems}
+              pathname={pathname}
+            />
 
-              {/* Collapsed list: ONLY rendered when mobileToursOpen is true */}
-              {mobileToursOpen && (
-                <div className="flex flex-col gap-1 border-l-2 border-ocean-teal/40 my-1 ml-3 pl-3 pb-3">
-                  <Link
-                    href="/tours"
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-2.5 py-2 text-[0.88rem] font-extrabold text-ocean-teal hover:bg-seafoam/60"
-                  >
-                    View all tours →
-                  </Link>
-                  {tours.map((t) => (
-                    <Link
-                      key={t.slug}
-                      href={`/tours/${t.slug}`}
-                      onClick={() => setOpen(false)}
-                      className={`block rounded-lg px-2.5 py-2 text-[0.92rem] font-semibold transition-colors hover:bg-seafoam/60 hover:text-ocean-teal ${
-                        pathname === `/tours/${t.slug}` ? "bg-seafoam/40 font-bold text-ocean-teal" : "text-cape-slate/85"
-                      }`}
-                    >
-                      <span className="block leading-snug">{t.title}</span>
-                      <span className="block text-[0.76rem] text-ink-soft mt-0.5">{t.duration}</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
+            <MobileAccordion
+              label="Explore"
+              href="/explore"
+              active={exploreActive}
+              isOpen={mobileExploreOpen}
+              onToggle={() => setMobileExploreOpen((prev) => !prev)}
+              onCloseMenu={() => setOpen(false)}
+              closedBadge="See Guides"
+              viewAllLabel="View all guides"
+              items={guideItems}
+              pathname={pathname}
+            />
 
-            {/* Mobile Nav Links (About, Contact, Explore) */}
+            {/* Mobile Nav Links (About, Contact) */}
             {navLinks.map(({ href, label }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
               return (
@@ -347,7 +499,7 @@ export function Header() {
                 <span className="text-[0.95rem]">+27 77 474 2397</span>
               </a>
               <a
-                href="mailto:gmanningza@gmail.com"
+                href={`mailto:${site.email}`}
                 className="flex items-center gap-3 font-semibold text-cape-slate hover:text-ocean-teal transition-colors py-1"
               >
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-seafoam text-ocean-teal">
@@ -356,7 +508,7 @@ export function Header() {
                     <polyline points="22,6 12,13 2,6" />
                   </svg>
                 </span>
-                <span className="text-[0.88rem] truncate">gmanningza@gmail.com</span>
+                <span className="text-[0.88rem] truncate">{site.email}</span>
               </a>
             </div>
           </div>

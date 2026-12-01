@@ -220,7 +220,7 @@ export default function HomePage() {
       </section>
 
       {/* Explore Band / Local Lowdown */}
-      <section className="bg-cape-slate py-16 text-white md:py-20">
+      <section className="border-b border-white/15 bg-cape-slate py-16 text-white md:py-20">
         <div className="container-page flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div className="max-w-[640px]">
             <Eyebrow onDark>The local lowdown</Eyebrow>
@@ -233,7 +233,7 @@ export default function HomePage() {
               Africa truly unforgettable.
             </p>
           </div>
-          <Button href="/tours" variant="gold" className="shrink-0">
+          <Button href="/explore" variant="gold" className="shrink-0">
             Explore Cape Town
           </Button>
         </div>

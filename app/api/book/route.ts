@@ -43,15 +43,16 @@ export async function POST(request: Request) {
   ].join("\n");
 
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.ENQUIRY_FROM;
+  const from = process.env.ENQUIRY_FROM ?? `Cape Town Trips <${site.email}>`;
   const to = process.env.ENQUIRY_TO ?? site.email;
+  const recipients = Array.from(new Set([to, email]));
 
-  if (!key || !from) {
+  if (!key) {
     if (process.env.NODE_ENV !== "production") {
       console.log("\n--- Booking request (email not configured, not sent) ---\n" + text + "\n");
       return Response.json({ ok: true, dev: true });
     }
-    console.error("Book form: RESEND_API_KEY / ENQUIRY_FROM are not set.");
+    console.error("Book form: RESEND_API_KEY is not set.");
     return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
   }
 
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from,
-      to: [to],
+      to: recipients,
       reply_to: email,
       subject: `Booking request: ${tourName} (${name})`,
       text,
