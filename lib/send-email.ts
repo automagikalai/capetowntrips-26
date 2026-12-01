@@ -49,3 +49,50 @@ export async function sendFormEmail({
   }
   return Response.json({ ok: true });
 }
+
+type TripEmailDetails = {
+  intro: string;
+  sectionTitle: string;
+  tourTitle: string;
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+  date: string;
+  guests: number;
+  occasion: string;
+  contactMethod: string;
+  callTime: string;
+  message: string;
+  closing: string;
+};
+
+/** Formats a clean plain-text email body for booking requests and tour enquiries. */
+export function formatTripEmail(d: TripEmailDetails): string {
+  return [
+    "Dear Glen and Ryan,",
+    "",
+    d.intro,
+    `Their email address is: ${d.email}`,
+    "",
+    "----------------------------------------",
+    d.sectionTitle,
+    "----------------------------------------",
+    `Tour:               ${d.tourTitle}`,
+    `Name:               ${d.name}`,
+    `Email:              ${d.email}`,
+    `Phone / WhatsApp:   ${d.phone}`,
+    `Travelling from:    ${d.country || "-"}`,
+    `Preferred date:     ${d.date || "-"}`,
+    `Guests:             ${d.guests}`,
+    `Occasion:           ${d.occasion || "-"}`,
+    `Preferred contact:  ${d.contactMethod}`,
+    `Best time to call:  ${d.callTime} (SAST)`,
+    "",
+    "Message:",
+    d.message || "-",
+    "----------------------------------------",
+    "",
+    d.closing,
+  ].join("\n");
+}

@@ -26,13 +26,23 @@ export async function POST(request: Request) {
   }
 
   const text = [
-    `New contact message from: ${firstName} ${surname}`,
+    "Dear Glen and Ryan,",
     "",
-    `Email: ${email}`,
-    `POPIA consent: Yes`,
+    `${firstName} ${surname} has asked for contact about the form submission below.`,
+    `Their email address is: ${email}`,
+    "",
+    "----------------------------------------",
+    "Contact Details",
+    "----------------------------------------",
+    `Name:          ${firstName} ${surname}`,
+    `Email:         ${email}`,
+    "POPIA Consent: Yes",
     "",
     "Message:",
     message,
+    "----------------------------------------",
+    "",
+    "Thank you for getting in touch with Cape Town Trips. We’ll get back to you soon.",
   ].join("\n");
 
   return sendFormEmail({

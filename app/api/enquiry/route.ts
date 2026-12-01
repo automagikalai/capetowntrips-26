@@ -1,4 +1,5 @@
-import { sendFormEmail } from "@/lib/send-email";
+import { formatTripEmail, sendFormEmail } from "@/lib/send-email";
+import { site } from "@/lib/site";
 import { getTour } from "@/lib/tours";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,22 +27,22 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "validation" }, { status: 400 });
   }
 
-  const text = [
-    `New enquiry for: ${tour.title}`,
-    "",
-    `Name: ${name}`,
-    `Email: ${email}`,
-    `Phone / WhatsApp: ${phone}`,
-    `Travelling from: ${s("country", 80) || "-"}`,
-    `Preferred date: ${s("date", 20) || "-"}`,
-    `Guests: ${guests}`,
-    `Occasion: ${s("occasion", 40) || "-"}`,
-    `Contact by: ${s("contactMethod", 20)}`,
-    `Best time to call (SAST): ${s("callTime", 20)}`,
-    "",
-    "Message:",
-    s("message", 1500) || "-",
-  ].join("\n");
+  const text = formatTripEmail({
+    intro: `${name} has sent a tour enquiry for ${tour.title} below.`,
+    sectionTitle: "Tour Enquiry Details",
+    tourTitle: tour.title,
+    name,
+    email,
+    phone,
+    country: s("country", 80),
+    date: s("date", 20),
+    guests,
+    occasion: s("occasion", 40),
+    contactMethod: s("contactMethod", 20),
+    callTime: s("callTime", 20),
+    message: s("message", 1500),
+    closing: `Thank you for enquiring with Cape Town Trips. Nothing has been booked or charged yet — Glen or Ryan will call you ${site.responseTime} to talk through your trip.`,
+  });
 
   return sendFormEmail({
     subject: `Enquiry: ${tour.title} (${name})`,
